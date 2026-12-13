@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hii, I am Vivek</title>
+  <meta name="description" content="A simple one-page introduction — Hii, I am Vivek." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;600;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>👋</text></svg>" />
+</head>
+<body>
+  <!-- soft moving background blobs -->
+  <div class="bg">
+    <span class="blob blob--1"></span>
+    <span class="blob blob--2"></span>
+    <span class="blob blob--3"></span>
+  </div>
+
+  <main class="card" role="main">
+    <span class="eyebrow">
+      <span class="dot" aria-hidden="true"></span>
+      Welcome
+    </span>
+
+    <h1 class="title">
+      <span class="wave" aria-hidden="true">👋</span>
+      <span class="line">Hii, I am</span>
+      <span class="name">Vivek</span>
+    </h1>
+
+    <p class="subtitle">
+      <span id="typed" aria-live="polite"></span><span class="caret" aria-hidden="true"></span>
+    </p>
+
+    <div class="actions">
+      <a class="btn btn--primary" href="mailto:hello@example.com">Say hello</a>
+      <button class="btn btn--ghost" id="surprise" type="button">Click me</button>
+    </div>
+
+    <p class="hint" id="hint">Psst… that button does something fun.</p>
+  </main>
+
+  <footer class="footer">
+    <p>© <span id="year"></span> Vivek — made with a little bit of code.</p>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>
