@@ -8,14 +8,16 @@ import org.springframework.ai.chat.messages.AssistantMessage;
 import org.springframework.ai.chat.messages.Message;
 import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.stereotype.Service;
+import reactor.core.publisher.Flux;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 @Service
 public class SummeriseService {
     private ChatClient chatClient;
-    List<Message> history = new ArrayList<>();
+    private final List<Message> history = Collections.synchronizedList(new ArrayList<>());
     private CalculatorTool calculatorTool;
     private CurrencyExchangeTool currencyExchangeTool;
     public SummeriseService(ChatClient.Builder builder,CalculatorTool calculatorTool ,CurrencyExchangeTool currencyExchangeTool)
@@ -38,18 +40,38 @@ public class SummeriseService {
 
              ;
 
-    public  String summerise(String message)
+    public Flux<String> summerise(String message)
     {
-        history.add(new UserMessage(message));
-        String output = chatClient.prompt()
-                .system(SYSTEM_PROMPT)
-                .messages(history)
-                .tools(calculatorTool,currencyExchangeTool)
-                .call()
-                .content();
 
-        history.add(new AssistantMessage(output));
+        UserMessage userMsg = new UserMessage(message);
+        List<Message> snapshot;
+        synchronized (history) {
+            history.add(userMsg);
+            snapshot = new ArrayList<>(history);
+        }
+
+        StringBuilder fullResponse = new StringBuilder();
+        Flux<String> output = chatClient.prompt()
+                .system(SYSTEM_PROMPT)
+                .messages(snapshot)
+                .tools(calculatorTool,currencyExchangeTool)
+                .stream()
+                .content()
+                .doOnNext(fullResponse::append)
+                .doOnComplete(()->{
+                    String text = fullResponse.toString();
+                    if (!text.isEmpty()) {
+                        history.add(new AssistantMessage(text));
+                    }
+                });
+
+
         return output;
+    }
+
+    public void clearHistory()
+    {
+        history.clear();
     }
 
 }

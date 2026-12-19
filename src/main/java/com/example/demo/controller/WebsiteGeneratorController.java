@@ -28,5 +28,11 @@ public class WebsiteGeneratorController
     {
         return websiteGeneratorService.summerise(ticket);
     }
+
+    @PostMapping("/website/reset")
+    public void reset()
+    {
+        websiteGeneratorService.clearHistory();
+    }
 }
 

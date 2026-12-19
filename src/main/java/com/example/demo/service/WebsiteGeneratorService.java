@@ -7,6 +7,7 @@ import org.springframework.ai.chat.messages.UserMessage;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 
@@ -14,7 +15,7 @@ import java.util.List;
     @Service
     public class WebsiteGeneratorService {
         private ChatClient chatClient;
-        List<Message> history = new ArrayList<>();
+        private final List<Message> history = Collections.synchronizedList(new ArrayList<>());
         private WebsiteGeneratorTool websiteGeneratorTool;
         public WebsiteGeneratorService(ChatClient.Builder builder,WebsiteGeneratorTool websiteGeneratorTool)
         {
@@ -42,16 +43,27 @@ import java.util.List;
 
         public  String summerise(String message)
         {
-            history.add(new UserMessage(message));
+            List<Message> snapshot;
+            synchronized (history) {
+                history.add(new UserMessage(message));
+                snapshot = new ArrayList<>(history);
+            }
             String output = chatClient.prompt()
                     .system(SYSTEM_PROMPT)
-                    .messages(history)
+                    .messages(snapshot)
                     .tools(websiteGeneratorTool)
                     .call()
                     .content();
 
-            history.add(new AssistantMessage(output));
+            if (output != null && !output.isEmpty()) {
+                history.add(new AssistantMessage(output));
+            }
             return output;
+        }
+
+        public void clearHistory()
+        {
+            history.clear();
         }
 
     }
